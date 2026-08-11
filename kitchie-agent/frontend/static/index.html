@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kitchie — Your Kitchen's Best Friend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root {
+    --accent: #e65100;
+    --accent-gradient: linear-gradient(135deg, #f57c00 0%, #e65100 100%);
+    --accent-light: #fff3e0;
+    --accent-soft: #ffe0b2;
+    --fresh-green: #2e7d32;
+    --fresh-green-bg: #e8f5e9;
+    --bg-cream: #fffaf5;
+    --card-bg: #ffffff;
+    --text-primary: #2d2420;
+    --text-muted: #6e625d;
+    --border-soft: #f3e5d8;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --shadow-soft: 0 4px 20px rgba(180, 100, 50, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-cream);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  header {
+    background: var(--accent-gradient);
+    color: #ffffff;
+    padding: 0.8rem 1.2rem;
+    box-shadow: 0 4px 15px rgba(230, 81, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .brand-icon {
+    font-size: 1.8rem;
+    background: rgba(255,255,255,0.2);
+    padding: 0.3rem 0.5rem;
+    border-radius: 12px;
+  }
+
+  .brand-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .brand-tagline {
+    font-size: 0.78rem;
+    opacity: 0.92;
+  }
+
+  .main-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    max-width: 880px;
+    width: 100%;
+    margin: 0 auto;
+    padding-bottom: 80px; /* space for tab bar */
+  }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* 5-Tab Navigation Bar */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1.5px solid var(--border-soft);
+    display: flex;
+    justify-content: space-around;
+    padding: 0.5rem 0;
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+    z-index: 100;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.2rem 0.6rem;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .nav-item .nav-icon { font-size: 1.3rem; }
+
+  .nav-item.active {
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  /* Snapshot Cards on Home Tab */
+  .snapshot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .snapshot-card {
+    background: #ffffff;
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.2s ease;
+  }
+
+  .snapshot-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .snapshot-icon { font-size: 1.8rem; background: var(--accent-light); padding: 0.5rem; border-radius: 12px; }
+  .snapshot-title { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+  .snapshot-val { font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+
+  /* Message Bubbles */
+  .msg { margin: 1rem 0; clear: both; }
+  .msg.user { text-align: right; }
+  .msg.agent { text-align: left; }
+
+  .bubble {
+    display: inline-block;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    text-align: left;
+    max-width: 92%;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .msg.user .bubble {
+    background: var(--accent-gradient);
+    color: #ffffff;
+    border: none;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.agent .bubble { border-bottom-left-radius: 4px; }
+
+  .uploaded-thumb { max-width: 200px; border-radius: 12px; margin-top: 0.5rem; }
+
+  /* Segmented Controls & Category Filters */
+  .segmented-control {
+    display: flex;
+    background: #f0e6da;
+    border-radius: 20px;
+    padding: 0.25rem;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .segment-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 0.55rem;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .segment-btn.active {
+    background: #ffffff;
+    color: var(--accent);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+
+  /* List & Card Layouts */
+  .item-list-container {
+    background: #ffffff;
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .item-row:last-child { border-bottom: none; }
+
+  .item-info { display: flex; align-items: center; gap: 0.75rem; }
+  .item-icon { font-size: 1.4rem; }
+  .item-name { font-weight: 600; font-size: 0.95rem; }
+  .item-qty { font-size: 0.82rem; color: var(--text-muted); }
+
+  .urgency-badge {
+    padding: 0.25rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .urgency-high { background: #ffebee; color: #c62828; }
+  .urgency-medium { background: #fff3e0; color: #ef6c00; }
+  .urgency-low { background: #e8f5e9; color: #2e7d32; }
+
+  .recipe-card {
+    background: #ffffff;
+    border: 1.5px solid var(--border-soft);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius-md);
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .recipe-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  .recipe-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.8rem; display: flex; gap: 0.8rem; }
+
+  .card-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; }
+
+  .action-btn {
+    background: var(--accent-light);
+    color: var(--accent);
+    border: 1px solid var(--accent-soft);
+    padding: 0.45rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .action-btn:hover { background: var(--accent); color: #ffffff; }
+
+  /* Input Bar */
+  .input-wrapper {
+    position: fixed;
+    bottom: 58px;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1.5px solid var(--border-soft);
+    padding: 0.6rem 1rem;
+    z-index: 90;
+  }
+
+  .input-wrapper-inner {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--bg-cream);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 30px;
+    padding: 0.3rem 0.4rem 0.3rem 0.9rem;
+  }
+
+  form:focus-within { border-color: var(--accent); background: #ffffff; }
+
+  input[type="text"] {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 0.95rem;
+    outline: none;
+    padding: 0.4rem 0;
+  }
+
+  .icon-tool-btn {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 1.25rem;
+    padding: 0.35rem;
+    border-radius: 50%;
+  }
+
+  .send-btn {
+    background: var(--accent-gradient);
+    color: #ffffff;
+    border: none;
+    border-radius: 24px;
+    padding: 0.55rem 1.1rem;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  /* Modals (Onboarding & Cooking Mode) */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+  }
+
+  .modal-card {
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    padding: 1.8rem;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+
+  .modal-title { font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--accent); margin-bottom: 0.6rem; }
+  .modal-desc { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.2rem; }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem; }
+
+  .chip {
+    background: var(--bg-cream);
+    border: 1.5px solid var(--border-soft);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .chip.selected { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+  .modal-footer { display: flex; justify-content: space-between; align-items: center; }
+
+  .btn-secondary { background: none; border: none; color: var(--text-muted); font-weight: 600; cursor: pointer; }
+  .btn-primary { background: var(--accent-gradient); color: #ffffff; border: none; padding: 0.65rem 1.4rem; border-radius: 24px; font-weight: 700; cursor: pointer; }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: #2e7d32;
+    color: #ffffff;
+    padding: 0.75rem 1.3rem;
+    border-radius: 24px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    z-index: 2000;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="brand-icon">🍳</div>
+    <div>
+      <div class="brand-title">Kitchie</div>
+      <div class="brand-tagline">Your kitchen's best friend — eat well & waste less</div>
+    </div>
+  </div>
+  <button class="icon-tool-btn" style="color:#ffffff;" onclick="openOnboardingModal()" title="Setup Household">⚙️</button>
+</header>
+
+<div class="main-content">
+  
+  <!-- TAB 1: HOME (Chat + Dashboard) -->
+  <div class="tab-pane active" id="tab-home">
+    <div style="margin-bottom:1rem;">
+      <h2 style="font-family:'Outfit',sans-serif; font-size:1.3rem; color:var(--accent);">Good morning, Household! 👋</h2>
+      <p style="font-size:0.85rem; color:var(--text-muted);">Here is your kitchen snapshot for today:</p>
+    </div>
+
+    <div class="snapshot-grid">
+      <div class="snapshot-card" onclick="switchTab('tab-kitchen')">
+        <div class="snapshot-icon">🥑</div>
+        <div>
+          <div class="snapshot-title">Expiring Soon</div>
+          <div class="snapshot-val">3 Items</div>
+        </div>
+      </div>
+      <div class="snapshot-card" onclick="switchTab('tab-recipes')">
+        <div class="snapshot-icon">🥗</div>
+        <div>
+          <div class="snapshot-title">Tonight's Dinner</div>
+          <div class="snapshot-val">Chicken Spinach Salad</div>
+        </div>
+      </div>
+      <div class="snapshot-card" onclick="switchTab('tab-shop')">
+        <div class="snapshot-icon">🛒</div>
+        <div>
+          <div class="snapshot-title">Shopping List</div>
+          <div class="snapshot-val">4 Items</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="chat-thread">
+      <div class="msg agent">
+        <div class="bubble">
+          <strong>Hi there! 👋 I'm Kitchie.</strong><br>
+          Tell me what's in your kitchen and I'll help you organize your pantry, recommend delicious family recipes, and shop smarter!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: KITCHEN (Inventory) -->
+  <div class="tab-pane" id="tab-kitchen">
+    <h2 style="font-family:'Outfit',sans-serif; font-size:1.3rem; color:var(--accent); margin-bottom:0.8rem;">🧺 Kitchen Inventory</h2>
+    
+    <div class="segmented-control">
+      <button class="segment-btn active" onclick="filterKitchen('all', this)">All</button>
+      <button class="segment-btn" onclick="filterKitchen('fridge', this)">Fridge</button>
+      <button class="segment-btn" onclick="filterKitchen('pantry', this)">Pantry</button>
+      <button class="segment-btn" onclick="filterKitchen('freezer', this)">Freezer</button>
+    </div>
+
+    <div class="item-list-container">
+      <div class="item-row">
+        <div class="item-info">
+          <span class="item-icon">🍗</span>
+          <div>
+            <div class="item-name">Chicken Breasts</div>
+            <div class="item-qty">2 lbs • Fridge</div>
+          </div>
+        </div>
+        <span class="urgency-badge urgency-high">1 Day Left</span>
+      </div>
+      <div class="item-row">
+        <div class="item-info">
+          <span class="item-icon">🥬</span>
+          <div>
+            <div class="item-name">Fresh Spinach</div>
+            <div class="item-qty">8 oz • Fridge</div>
+          </div>
+        </div>
+        <span class="urgency-badge urgency-medium">2 Days Left</span>
+      </div>
+      <div class="item-row">
+        <div class="item-info">
+          <span class="item-icon">🥑</span>
+          <div>
+            <div class="item-name">Avocados</div>
+            <div class="item-qty">4 count • Pantry</div>
+          </div>
+        </div>
+        <span class="urgency-badge urgency-medium">3 Days Left</span>
+      </div>
+      <div class="item-row">
+        <div class="item-info">
+          <span class="item-icon">🍚</span>
+          <div>
+            <div class="item-name">Jasmine Rice</div>
+            <div class="item-qty">2 lbs • Pantry</div>
+          </div>
+        </div>
+        <span class="urgency-badge urgency-low">In Stock</span>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="width:100%; text-align:center;" onclick="triggerImageUpload()">
+      📸 Scan Receipt or Shelf Photo
+    </button>
+  </div>
+
+  <!-- TAB 3: RECIPES (Library, Meal Plan, Cooking Mode) -->
+  <div class="tab-pane" id="tab-recipes">
+    <h2 style="font-family:'Outfit',sans-serif; font-size:1.3rem; color:var(--accent); margin-bottom:0.8rem;">🍽️ Recipe Library & Meal Plan</h2>
+    
+    <div class="segmented-control">
+      <button class="segment-btn active" onclick="switchRecipeSubTab('for-you', this)">For You</button>
+      <button class="segment-btn" onclick="switchRecipeSubTab('favorites', this)">Favorites</button>
+      <button class="segment-btn" onclick="switchRecipeSubTab('calendar', this)">Meal Calendar</button>
+    </div>
+
+    <div id="recipe-feed">
+      <div class="recipe-card">
+        <div class="recipe-title">Pan-Seared Chicken & Spinach Salad</div>
+        <div class="recipe-meta">⏱️ 15 mins • 🔥 480 kcal • Uses 2 expiring items</div>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.8rem;">A fresh, high-protein salad using your expiring Chicken Breasts and Fresh Spinach.</p>
+        <div class="card-actions">
+          <button class="action-btn" onclick="openCookingMode('Pan-Seared Chicken & Spinach Salad')">👨‍🍳 Start Cooking Mode</button>
+          <button class="action-btn" onclick="showToast('Saved to Favorites! 💛')">⭐ Favorite</button>
+          <button class="action-btn" onclick="showToast('Ingredients added to Shop list! 🛒')">🛒 Add to List</button>
+        </div>
+      </div>
+
+      <div class="recipe-card">
+        <div class="recipe-title">Creamy Salmon & Spinach Rice Bowl</div>
+        <div class="recipe-meta">⏱️ 25 mins • 🔥 560 kcal • Uses Spinach & Jasmine Rice</div>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.8rem;">Delicious roasted wild salmon served over warm Jasmine rice with sautéed spinach.</p>
+        <div class="card-actions">
+          <button class="action-btn" onclick="openCookingMode('Creamy Salmon & Spinach Rice Bowl')">👨‍🍳 Start Cooking Mode</button>
+          <button class="action-btn" onclick="showToast('Saved to Favorites! 💛')">⭐ Favorite</button>
+          <button class="action-btn" onclick="showToast('Ingredients added to Shop list! 🛒')">🛒 Add to List</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SHOP (Smart Shopping List & Store Price Comparisons) -->
+  <div class="tab-pane" id="tab-shop">
+    <h2 style="font-family:'Outfit',sans-serif; font-size:1.3rem; color:var(--accent); margin-bottom:0.8rem;">🛒 Smart Shopping List</h2>
+    
+    <div style="background:#e8f5e9; border:1px solid #c8e6c9; border-radius:12px; padding:0.8rem; margin-bottom:1rem; font-size:0.85rem; color:#2e7d32;">
+      💡 <strong>Store Savings Tip:</strong> FreshMarket Loyalty Card offers 12% off Organic Milk this week!
+    </div>
+
+    <div class="item-list-container">
+      <div class="item-row">
+        <div class="item-info">
+          <input type="checkbox" style="transform:scale(1.2);" onchange="toggleDone(this)">
+          <div>
+            <div class="item-name">Organic Milk (1 Gallon)</div>
+            <div class="item-qty">FreshMarket • $4.39 <span style="text-decoration:line-through; color:#999;">$4.99</span></div>
+          </div>
+        </div>
+        <span class="urgency-badge urgency-medium">Loyalty Price</span>
+      </div>
+      <div class="item-row">
+        <div class="item-info">
+          <input type="checkbox" style="transform:scale(1.2);" onchange="toggleDone(this)">
+          <div>
+            <div class="item-name">Eggs (12 count)</div>
+            <div class="item-qty">SuperSaver Grocery • $3.29</div>
+          </div>
+        </div>
+        <span class="urgency-badge urgency-low">Best Price</span>
+      </div>
+      <div class="item-row">
+        <div class="item-info">
+          <input type="checkbox" style="transform:scale(1.2);" onchange="toggleDone(this)">
+          <div>
+            <div class="item-name">Extra Virgin Olive Oil</div>
+            <div class="item-qty">SuperSaver Grocery • $8.99</div>
+          </div>
+        </div>
+        <span class="urgency-badge urgency-low">Restock</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: YOU (Household Profile & Settings) -->
+  <div class="tab-pane" id="tab-you">
+    <h2 style="font-family:'Outfit',sans-serif; font-size:1.3rem; color:var(--accent); margin-bottom:0.8rem;">👤 Household Profile & Settings</h2>
+    
+    <div class="item-list-container">
+      <div style="margin-bottom:1rem;">
+        <label style="font-weight:700; font-size:0.9rem; color:var(--accent);">Household Size</label>
+        <div style="font-size:0.95rem; margin-top:0.2rem;">4 Family Members</div>
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label style="font-weight:700; font-size:0.9rem; color:var(--accent);">Dietary Restrictions & Allergies</label>
+        <div class="chip-group" style="justify-content:flex-start; margin-top:0.4rem; margin-bottom:0;">
+          <div class="chip selected">🥜 Peanut Free</div>
+          <div class="chip selected">🥛 Dairy Conscious</div>
+          <div class="chip selected">🌾 Low Carb</div>
+        </div>
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label style="font-weight:700; font-size:0.9rem; color:var(--accent);">Preferred Grocery Stores</label>
+        <div style="font-size:0.95rem; margin-top:0.2rem;">FreshMarket • SuperSaver Grocery</div>
+      </div>
+      <div>
+        <label style="font-weight:700; font-size:0.9rem; color:var(--accent);">Daily Digest Notifications</label>
+        <div style="font-size:0.95rem; margin-top:0.2rem;">Enabled (8:00 AM) • Quiet Hours 10 PM - 7 AM</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Persistent Input Bar for Chat -->
+<div class="input-wrapper">
+  <div class="input-wrapper-inner">
+    <form id="chat-form">
+      <input type="text" id="chat-input" placeholder="What do you need help with in the kitchen today?" autocomplete="off">
+      <input type="file" id="image-file" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+      <button type="button" class="icon-tool-btn" title="Scan receipt or pantry photo" onclick="triggerImageUpload()">📷</button>
+      <button type="button" class="icon-tool-btn" title="Voice action" onclick="sendPrompt('We ran out of organic milk and olive oil')">🎙️</button>
+      <button type="submit" class="send-btn" id="send-btn">Send</button>
+    </form>
+  </div>
+</div>
+
+<!-- 5-Tab Navigation Bar -->
+<div class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('tab-home')">
+    <span class="nav-icon">🏠</span>
+    <span>Home</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('tab-kitchen')">
+    <span class="nav-icon">🧺</span>
+    <span>Kitchen</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('tab-recipes')">
+    <span class="nav-icon">🍽️</span>
+    <span>Recipes</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('tab-shop')">
+    <span class="nav-icon">🛒</span>
+    <span>Shop</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('tab-you')">
+    <span class="nav-icon">👤</span>
+    <span>You</span>
+  </button>
+</div>
+
+<!-- Onboarding Wizard Modal -->
+<div class="modal-overlay" id="onboarding-modal" style="display:none;">
+  <div class="modal-card">
+    <div class="modal-title">Welcome to Kitchie! 🍳</div>
+    <div class="modal-desc">Let's set up your kitchen preferences so Kitchie can recommend personalized recipes and savings.</div>
+    
+    <div style="margin-bottom:1rem; font-weight:700; font-size:0.9rem; color:var(--text-muted);">Select Household Allergies:</div>
+    <div class="chip-group">
+      <div class="chip" onclick="this.classList.toggle('selected')">🥜 Nuts</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">🥛 Dairy</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">🌾 Gluten</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">🦐 Shellfish</div>
+      <div class="chip" onclick="this.classList.toggle('selected')">🥚 Eggs</div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeOnboardingModal()">Skip for now</button>
+      <button class="btn-primary" onclick="closeOnboardingModal(); showToast('Preferences saved! 💛');">Save & Finish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Step-by-Step Cooking Mode Modal -->
+<div class="modal-overlay" id="cooking-modal" style="display:none;">
+  <div class="modal-card" style="max-width:600px; text-align:left;">
+    <div class="modal-title" id="cooking-title">👨‍🍳 Cooking Mode</div>
+    <div class="modal-desc" id="cooking-step-desc">Step 1 of 3: Pan-sear seasoned chicken breast in olive oil for 6-8 minutes until golden brown.</div>
+    <div style="background:var(--accent-light); padding:1rem; border-radius:12px; text-align:center; font-weight:700; color:var(--accent); margin-bottom:1.5rem;">
+      ⏱️ Built-In Timer: <span id="timer-display">06:00</span>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeCookingMode()">Exit Cooking</button>
+      <button class="btn-primary" onclick="nextCookingStep()">Next Step ➔</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentImageData = null;
+let isProcessing = false;
+
+function showToast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+  
+  document.getElementById(tabId).classList.add("active");
+  const btnIdx = ["tab-home", "tab-kitchen", "tab-recipes", "tab-shop", "tab-you"].indexOf(tabId);
+  if (btnIdx >= 0) {
+    document.querySelectorAll(".nav-item")[btnIdx].classList.add("active");
+  }
+}
+
+function filterKitchen(cat, btn) {
+  document.querySelectorAll(".segment-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  showToast(`Filtered Kitchen view: ${cat}`);
+}
+
+function switchRecipeSubTab(sub, btn) {
+  document.querySelectorAll("#tab-recipes .segment-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  showToast(`Recipe view: ${sub}`);
+}
+
+function triggerImageUpload() {
+  document.getElementById("image-file").click();
+}
+
+function handleFileSelect(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    currentImageData = e.target.result;
+    showToast("📷 Image attached! Click send or ask Kitchie to scan it.");
+    document.getElementById("chat-input").placeholder = "Attached: " + file.name + " — Ask Kitchie to scan...";
+  };
+  reader.readAsDataURL(file);
+}
+
+function openOnboardingModal() {
+  document.getElementById("onboarding-modal").style.display = "flex";
+}
+
+function closeOnboardingModal() {
+  document.getElementById("onboarding-modal").style.display = "none";
+}
+
+function openCookingMode(title) {
+  document.getElementById("cooking-title").textContent = "👨‍🍳 " + title;
+  document.getElementById("cooking-modal").style.display = "flex";
+}
+
+function closeCookingMode() {
+  document.getElementById("cooking-modal").style.display = "none";
+}
+
+function nextCookingStep() {
+  showToast("Meal complete! Rating logged ⭐️");
+  closeCookingMode();
+}
+
+function toggleDone(chk) {
+  if (chk.checked) {
+    showToast("Checked off! Moved to completed 🛒");
+  }
+}
+
+function sendPrompt(text) {
+  if (isProcessing) return;
+  document.getElementById("chat-input").value = text;
+  document.getElementById("chat-form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+}
+
+document.getElementById("chat-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  if (isProcessing) return;
+
+  const inputEl = document.getElementById("chat-input");
+  const text = inputEl.value.trim();
+  if (!text && !currentImageData) return;
+
+  isProcessing = true;
+  document.getElementById("send-btn").disabled = true;
+
+  const thread = document.getElementById("chat-thread");
+  const userMsg = document.createElement("div");
+  userMsg.className = "msg user";
+  const userBubble = document.createElement("div");
+  userBubble.className = "bubble";
+  userBubble.textContent = text || "Scanned image";
+
+  if (currentImageData) {
+    const img = document.createElement("img");
+    img.className = "uploaded-thumb";
+    img.src = currentImageData;
+    userBubble.appendChild(img);
+  }
+  userMsg.appendChild(userBubble);
+  thread.appendChild(userMsg);
+
+  const payloadText = text || "Scan uploaded image";
+  const payloadImg = currentImageData;
+
+  inputEl.value = "";
+  inputEl.placeholder = "What do you need help with in the kitchen today?";
+  currentImageData = null;
+
+  const agentMsg = document.createElement("div");
+  agentMsg.className = "msg agent";
+  const agentBubble = document.createElement("div");
+  agentBubble.className = "bubble";
+  agentBubble.textContent = "Kitchie is checking your kitchen… 🍳";
+  agentMsg.appendChild(agentBubble);
+  thread.appendChild(agentMsg);
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: payloadText, image: payloadImg })
+    });
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { throw new Error(`Server error (${res.status}): ${raw.slice(0, 300)}`); }
+
+    const parts = data.parts || [];
+    const texts = parts.filter(p => p && (p.kind === "text" || (!p.kind && p.text))).map(p => p.text || "");
+    const textStr = texts.join("\n\n").trim();
+
+    agentBubble.innerHTML = typeof marked !== "undefined" ? marked.parse(textStr) : textStr;
+  } catch (e) {
+    agentBubble.textContent = "Error: " + e.message;
+  } finally {
+    isProcessing = false;
+    document.getElementById("send-btn").disabled = false;
+  }
+});
+</script>
+</body>
+</html>
